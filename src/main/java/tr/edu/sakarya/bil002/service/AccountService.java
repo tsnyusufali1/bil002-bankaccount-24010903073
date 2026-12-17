@@ -73,6 +73,14 @@ public class AccountService {
         return accountRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public List<Account> searchAccountsByOwner(String owner) {
+        if (owner == null || owner.isBlank()) {
+            return accountRepository.findAll();
+        }
+        return accountRepository.findByOwnerNameContainingIgnoreCase(owner.trim());
+    }
+
     @Transactional
     public Account deposit(String accountNumber, Double amount) {
         Account account = getAccount(accountNumber);

@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "BIL002 BankAccount API Testleri",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accountNumber", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Hesap Oluştur",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.environment.set('accountNumber', data.accountNumber);",
+              "pm.collectionVariables.set('accountNumber', data.accountNumber);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/accounts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ownerName\": \"Yusuf Ali Tosun\", \"accountType\": \"STANDARD\", \"initialBalance\": 1000}"
+        }
+      }
+    },
+    {
+      "name": "2. Hesap Sorgula",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Bakiye 1000', function () { pm.expect(pm.response.json().balance).to.eql(1000); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/accounts/{{accountNumber}}"
+      }
+    },
+    {
+      "name": "3. Para Yatır",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Bakiye 1500', function () { pm.expect(pm.response.json().balance).to.eql(1500); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/accounts/{{accountNumber}}/deposit",
+        "body": { "mode": "raw", "raw": "{\"amount\": 500}" }
+      }
+    },
+    {
+      "name": "4. Para Çek",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Bakiye 1200', function () { pm.expect(pm.response.json().balance).to.eql(1200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/accounts/{{accountNumber}}/withdraw",
+        "body": { "mode": "raw", "raw": "{\"amount\": 300}" }
+      }
+    },
+    {
+      "name": "5. Olmayan Hesap (404 Beklenir - H-11)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404 beklenir', function () { pm.response.to.have.status(404); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/accounts/9999999999"
+      }
+    }
+  ]
+}
