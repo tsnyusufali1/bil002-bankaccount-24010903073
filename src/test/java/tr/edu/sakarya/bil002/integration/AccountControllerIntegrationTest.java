@@ -26,8 +26,8 @@ class AccountControllerIntegrationTest {
     private ObjectMapper objectMapper;
 
     private String yeniHesapOlustur(String owner, String type, double balance) throws Exception {
-        String body = "{"ownerName":"" + owner + "","accountType":"" + type
-                + "","initialBalance":" + balance + "}";
+        String body = "{\"ownerName\":\"" + owner + "\",\"accountType\":\"" + type
+                + "\",\"initialBalance\":" + balance + "}";
         MvcResult result = mockMvc.perform(post("/api/accounts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -52,7 +52,7 @@ class AccountControllerIntegrationTest {
 
     @Test
     void createAccount_gecersizTur_400Donmeli() throws Exception {
-        String body = "{"ownerName":"Yusuf","accountType":"VIP","initialBalance":100}";
+        String body = "{\"ownerName\":\"Yusuf\",\"accountType\":\"VIP\",\"initialBalance\":100}";
         mockMvc.perform(post("/api/accounts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -64,7 +64,7 @@ class AccountControllerIntegrationTest {
         String no = yeniHesapOlustur("Yusuf", "STANDARD", 100.0);
         mockMvc.perform(post("/api/accounts/" + no + "/deposit")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"amount":250.0}"))
+                        .content("{\"amount\":250.0}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.balance").value(350.0));
     }
@@ -74,7 +74,7 @@ class AccountControllerIntegrationTest {
         String no = yeniHesapOlustur("Yusuf", "STANDARD", 0.0);
         mockMvc.perform(post("/api/accounts/" + no + "/deposit")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"amount":15000.0}"))
+                        .content("{\"amount\":15000.0}"))
                 .andExpect(status().isUnprocessableEntity());
     }
 
@@ -83,7 +83,7 @@ class AccountControllerIntegrationTest {
         String no = yeniHesapOlustur("Yusuf", "STANDARD", 100.0);
         mockMvc.perform(post("/api/accounts/" + no + "/withdraw")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"amount":200.0}"))
+                        .content("{\"amount\":200.0}"))
                 .andExpect(status().isUnprocessableEntity());
     }
 
@@ -104,7 +104,7 @@ class AccountControllerIntegrationTest {
     void transfer_veIslemGecmisi_200Donmeli() throws Exception {
         String kaynak = yeniHesapOlustur("Kaynak", "STANDARD", 1000.0);
         String hedef = yeniHesapOlustur("Hedef", "STANDARD", 100.0);
-        String body = "{"fromAccount":"" + kaynak + "","toAccount":"" + hedef + "","amount":200.0}";
+        String body = "{\"fromAccount\":\"" + kaynak + "\",\"toAccount\":\"" + hedef + "\",\"amount\":200.0}";
         mockMvc.perform(post("/api/transactions/transfer")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
